@@ -1,0 +1,46 @@
+local loadingScreen = script.Parent -- ScreenGui
+local loadingFrame = loadingScreen:WaitForChild("Frame")
+local loadingText = loadingFrame:WaitForChild("LoadingText")
+local menuButton = loadingFrame:WaitForChild("MenuButton")
+
+local UserInputService = game:GetService("UserInputService")
+
+local loadingPercent = 0
+local loadingComplete = false
+
+loadingScreen.Enabled = true
+
+local function simulateLoading()
+    while loadingPercent < 99 do
+        loadingPercent = loadingPercent + 1
+        loadingText.Text = loadingPercent .. "% Loading..."
+        wait(0.05)
+    end
+    loadingText.Text = loadingPercent .. "% Loading... (Stuck)"
+end
+
+local function allowSkip()
+    loadingText.Text = loadingPercent .. "% Loading Stuck! Press 'B' to skip."
+    
+    local connection
+    connection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+        if input.KeyCode == Enum.KeyCode.B then
+            loadingComplete = true
+            loadingScreen.Enabled = false
+            connection:Disconnect()
+        end
+    end)
+end
+
+-- Connect the menu button click event to do nothing
+menuButton.MouseButton1Click:Connect(function()
+    -- Intentionally empty — clicking the menu button does nothing
+end)
+
+spawn(simulateLoading)
+
+wait(3)
+if not loadingComplete and loadingPercent == 99 then
+    allowSkip()
+end
